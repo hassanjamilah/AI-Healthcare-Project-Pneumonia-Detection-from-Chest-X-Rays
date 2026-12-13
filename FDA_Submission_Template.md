@@ -73,7 +73,7 @@ The model uses ImageNet-pretrained VGG16 through `block5_pool`, which produces a
 
 **Training and validation loss**
 
-Training loss fell from 0.2186 in epoch 1 to 0.0699 in epochs 4 and 5. Validation loss moved from 0.0690 to approximately 0.0686 and was nearly flat after epoch 2. The available run documents this configuration. A comparison with alternate training settings was not recorded.
+Baseline training loss fell from 0.2186 in epoch 1 to 0.0699 in epochs 4 and 5. Validation loss moved from 0.0690 to approximately 0.0686 and was nearly flat after epoch 2.
 
 ![Training and validation binary cross-entropy over five epochs](report_figures/training-validation-loss.png)
 
@@ -94,6 +94,20 @@ The threshold was **0.0131599185988307**, selected by maximizing F1 on the valid
 | F1 | 0.025 |
 
 These results match the baseline of flagging every validation image. Because this split was used to select the checkpoint and threshold, the metrics are internal development results. External performance remains unmeasured.
+
+**Comparison with a second training configuration**
+
+The second run used frozen ImageNet VGG16 features from 96 × 96 inputs and trained a smaller classifier on 1,143 positive and 3,429 sampled negative training images. The best validation loss occurred at epoch 9, and training stopped at epoch 13. Both runs used the same 22,460 validation images.
+
+| Metric | Baseline | Second run |
+|---|---:|---:|
+| Validation log loss | 0.06860 | 0.23567 |
+| Precision | 1.28% | 3.04% |
+| Recall | 100.00% | 11.46% |
+| F1 | 0.02532 | 0.04807 |
+| Decision threshold, rounded | 0.01316 | 0.40962 |
+
+The second run had a higher F1 and detected 33 of 288 labeled positive images at its selected threshold. It also had higher validation loss and lower recall. The submission's inference notebook uses the baseline architecture, checkpoint, and threshold. [Training notebook](<Build and train model.ipynb>)
 
 ### 4. Databases
 
