@@ -29,7 +29,12 @@ A false positive could prompt unnecessary review or follow-up. A false negative 
 ```text
 DICOM file
     ↓
-Read file and decode pixels with pydicom
+Read the DICOM header with pydicom
+    ↓
+Check modality, body part, view position, and image type
+    ├─ Unsupported or missing fields → report why the file was skipped
+    ↓
+Decode eligible image pixels
     ↓
 Convert grayscale to RGB, resize to 224 × 224, and apply VGG16 preprocessing
     ↓
@@ -42,9 +47,9 @@ Compare score with the selected threshold → binary flag
 
 **DICOM Checking Steps**
 
-The current notebook reads the files and decodes their pixels. A header audit of the six supplied files found that all six lacked the standard `ViewPosition` and `ImageType` fields. The notebook scored all six and returned a positive flag for each, including `test4.dcm`, marked `RIBCAGE`, and `test5.dcm`, marked `CT`. These runs exercised the inference code and did not test classification accuracy.
+`check_dicom()` requires a digital radiography modality of `DX` or `CR`, a body part of `CHEST`, an `AP` or `PA` view, and an `ImageType` whose first value is `ORIGINAL` or `DERIVED`. The notebook reports missing or unsupported values and skips those files before decoding pixels or scoring them.
 
-Before scoring, a completed input check should confirm an eligible digital radiography modality, the chest body part, and a frontal AP or PA view. It should verify the expected image type when a reliable source provides that field. Images with unsupported or unverified acquisition metadata should receive no score. These eligibility checks remain to be implemented and tested in `Inference.ipynb`.
+All six supplied files lacked `ViewPosition` and `ImageType`. In addition, `test4.dcm` specifies `RIBCAGE`, and `test5.dcm` specifies `CT`. The notebook checked all six and skipped each one. This run verified the rejection path for the supplied files.
 
 **Preprocessing Steps**
 
